@@ -1,5 +1,8 @@
 # Changelog
 
+### Unreleased
+- README: the style ROM is IC93 or IC43 in the schematic. Only IC93 has been tested; how to check an IC43 unit is described under RS7000 hardware.  No code change.
+
 ### 1.8 (2026-11-07)
 - Renamed: `rs7kdump-1-dumper.py` -> `rs7k-motif_dumper.py`, `rs7kdump-2-dump-parser.py` -> `rs7k-motif_dump-parser.py`,
   `rs7kcns.py` -> `rs7k-motif_cns.py`.  The shared module's name has a hyphen, so the scripts load it by path
