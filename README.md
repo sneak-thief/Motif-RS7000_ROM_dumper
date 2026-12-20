@@ -102,6 +102,15 @@ Use header **CN23** (not fitted at the factory). It has 3.3 V logic:
 | 3 | RXD0 (unit receives) R149 | adapter TX |
 | 4 | GND | adapter GND |
 
+**Style ROM: IC93 or IC43.** The service manual's schematic shows the style mask ROM as either IC93 or IC43, and says IC93 is not
+installed. The unit this tool was verified on has IC93 fitted and IC43 empty. A unit with IC43 instead is **not tested**. The tool
+reads CPU addresses, not chips, so if IC43 shares IC93's chip select and address lines (the schematic should show IC43's CE pin on
+the same net as IC93's) its contents appear at the same CPU address, 0x400000, and nothing changes. The file names below
+(`ic93_style.bin`) and the "IC93" in the messages then just mean "the style ROM". If IC43 has its own chip select, or is a
+different size or width, the address or length differs and `carve` will report FAILED. To find out, run
+`mem --start 0x400000 --length 0x200000` and `carve dump/cs0_flash_00400000.bin`: OK means 0x400000 is right. If you have IC43,
+please report the result (and, if it fails, the schematic's chip-select net for IC43) in an issue.
+
 Resistors R148 and R149 are not fitted and their pads are located on the underside of the main board. Bridge or fit them with the appropriate resistors. Alternatively, solder wires directly to the unpopulated resistor pads on the side furthest from the unpopulated CN23 connector.
 
 ### Commands
@@ -126,7 +135,7 @@ python3 rs7k-motif_dump-parser.py split-wave dump/wave_words_lo_hi.bin          
 | `ic37_program1.bin` | program flash 1 (CPU 0x000000) | 2 MB | `carve` |
 | `ic79_program2.bin` | program flash 2 (CPU 0x200000) | 2 MB | `carve` |
 | **`rs7000_program_merged.bin`** | **IC37 + IC79 merged** | 4 MB | `carve` |
-| `ic93_style.bin` | style mask ROM (CPU 0x400000) | 2 MB | `carve` |
+| `ic93_style.bin` | style mask ROM (CPU 0x400000; IC93 on the verified unit, IC43 is the schematic's alternative, untested) | 2 MB | `carve` |
 | `wave_words_lo_hi.bin` | wave ROMs IC65 + IC68 as 32-bit words | 16 MB | `wave` |
 | `ic65_wave_l.bin`, `ic68_wave_h.bin` | the wave ROMs' low and high 16-bit halves | 8 MB each | `split-wave` |
 
@@ -134,7 +143,7 @@ python3 rs7k-motif_dump-parser.py split-wave dump/wave_words_lo_hi.bin          
 
 - **`check-update`** with `0532OS_.PGM`: bytes 0x20000-0x3946C5 must read IDENTICAL on a unit running OS V1.22.
   Another OS version needs its own updater; the dump has the version string at 0x20000.
-- **`carve`** checks IC93 the way the OS does (the 16-bit word sum must be 0xAA55). If that fails it exits with
+- **`carve`** checks the style ROM (IC93) the way the OS does (the 16-bit word sum must be 0xAA55). If that fails it exits with
   code 1: read IC93 again and compare.
 - **IC93 on its own** (about 50 min): `mem --start 0x400000 --length 0x200000`, then
   `carve dump/cs0_flash_00400000.bin`. The start address comes from the file name (or `--start`). A partial dump only
