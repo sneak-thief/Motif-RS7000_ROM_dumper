@@ -215,9 +215,9 @@ Full register model: `docs/SCI0_register_model.md` and `tools/sci0_model.py` in 
 - The SCIF (channel 2, 0xA4000150..) is used by a different driver in the ES (ROM 0x35BB4, 0x3657C, 0x36A0E),
   not by the console.
 - Pins: the Linux SH7709 driver reads SCPDR bit 0 as RxD0 of SCI0, so RxD0 = SCPT[0]. The Motif ES schematic
-  labels both CPU pins SCPT[0]: pin 198 RxD0/SCPT[0] and pin 191 TxD0/SCPT[0] (README_advanced.md, "Motif ES").
+  labels both CPU pins SCPT[0]: pin 198 RxD0/SCPT[0] and pin 191 TxD0/SCPT[0] (README.md, "Motif ES").
 - Where to solder: RS7000 header CN23 **[HW]**; Motif ES at IC42 pin 5 and R243 (from the schematic); Motif at R46
-  and R390 (from a schematic). See README.md and README_advanced.md.
+  and R390 (from a schematic). See README.md.
 
 ## 10. Open points
 
