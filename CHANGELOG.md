@@ -1,6 +1,20 @@
 # Changelog
 
 ### Unreleased
+- **One script, `rs7kdump.py`**, replaces `rs7k-motif_dumper.py`, `rs7k-motif_dump-parser.py`, `rs7k-motif_cns.py`,
+  `rs7k-midi_patch.py` and `rs7k-midi_dumper.py`.  The command names are unchanged, except that the MIDI `dump`
+  command is now `midi` (`dump` without `--midi-out`: `midi --listen`).
+- New `serial` command: one command dumps the RS7000's RTOS, style and wave ROMs over the serial port.
+- New `build` command (also run by `midi` and `serial`): program ROM = RTOS dump + Yamaha's `0532OS_.PGM`.
+- `midi` and `serial` find the ports by themselves and write the same files to `roms/`; the style ROM is now named
+  `ic93_style.bin`.
+- Fix: after deleting a serial dump, the next run no longer trusts the old progress file.
+- RS7000: ROM dumps over MIDI, without the serial console.  `patch` patches the V1.22 updater file; the dump reads what
+  that file lacks: the first 128 KB of the program flash (boot loader and RTOS), the style ROM and the wave ROM.
+  Finished files are verified (known SHA-256, the OS's style ROM test).  Flashing, the RTOS dump and the style ROM
+  dump have been done on a real unit.
+- README rewritten: RS7000 over MIDI, then over serial.  Motif ES, Motif and technical material: README_advanced.md.
+  Tests are in `tests/`.
 - README: the style ROM is IC93 or IC43 in the schematic. Only IC93 has been tested; how to check an IC43 unit is described under RS7000 hardware.  No code change.
 
 ### 1.8 (2026-11-07)

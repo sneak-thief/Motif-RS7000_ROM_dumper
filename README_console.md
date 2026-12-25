@@ -6,7 +6,7 @@ firmware (OS v1.22 image, `flash4m.bin`), and is the basis of the dumper in this
 (README.md).
 
 **Since confirmed on a real RS7000:** the console is live on a production unit with nothing to enable. It is
-reached through the CPU's SCI0 on header CN23 (README.md, "RS7000: Hardware"), runs at 38,400 baud, and `db`
+reached through the CPU's SCI0 on header CN23 (README.md, "RS7000 over the serial port"), runs at 38,400 baud, and `db`
 and `wd` behave as described in §6 and §7: the dumper read the whole program flash, the style ROM and the wave ROM
 with them. The other commands have still only been read from the code.
 
@@ -215,9 +215,9 @@ Full register model: `docs/SCI0_register_model.md` and `tools/sci0_model.py` in 
 - The SCIF (channel 2, 0xA4000150..) is used by a different driver in the ES (ROM 0x35BB4, 0x3657C, 0x36A0E),
   not by the console.
 - Pins: the Linux SH7709 driver reads SCPDR bit 0 as RxD0 of SCI0, so RxD0 = SCPT[0]. The Motif ES schematic
-  labels both CPU pins SCPT[0]: pin 198 RxD0/SCPT[0] and pin 191 TxD0/SCPT[0] (README.md, "Motif ES: Hardware").
+  labels both CPU pins SCPT[0]: pin 198 RxD0/SCPT[0] and pin 191 TxD0/SCPT[0] (README_advanced.md, "Motif ES").
 - Where to solder: RS7000 header CN23 **[HW]**; Motif ES at IC42 pin 5 and R243 (from the schematic); Motif at R46
-  and R390 (from a schematic). See README.md.
+  and R390 (from a schematic). See README.md and README_advanced.md.
 
 ## 10. Open points
 

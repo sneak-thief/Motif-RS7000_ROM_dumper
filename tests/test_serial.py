@@ -1,30 +1,18 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT  (see LICENSE)
 """Self-test: a simulated RS7000 console (built from the firmware's format strings)
-driving the real dumper and parser code.  Proves the tooling logic, NOT the
+driving the real code of rs7kdump.py.  Proves the tooling logic, NOT the
 hardware -- real output may differ in small ways (see README)."""
 import importlib.util, os, random, sys, tempfile, shutil
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-import importlib.util
-def _load_cns():
-    """rs7k-motif_cns.py: the shared console code (its name has a hyphen, so it is loaded by path, not imported)."""
-    name = "rs7k_motif_cns"
-    if name in sys.modules:
-        return sys.modules[name]
-    spec = importlib.util.spec_from_file_location(name, os.path.join(os.path.dirname(os.path.abspath(__file__)), "rs7k-motif_cns.py"))
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules[name] = mod
-    spec.loader.exec_module(mod)
-    return mod
-C = _load_cns()
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+spec = importlib.util.spec_from_file_location("rs7kdump", os.path.join(HERE, "rs7kdump.py"))
+M = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(M)
+C = parser = M
 
-def load(name, file):
-    spec = importlib.util.spec_from_file_location(name, os.path.join(HERE, file))
-    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
 
-dumper = load("dumper", "rs7k-motif_dumper.py")
-parser = load("parser", "rs7k-motif_dump-parser.py")
+class dumper:                               # the console commands, given a simulated link
+    main = staticmethod(lambda argv, link=None: M.main(argv, link=link))
 
 
 class Sparse:
@@ -304,8 +292,52 @@ def run():
     rows = {l.split()[0]: l for l in buf.getvalue().splitlines() if l.startswith("0x")}
     assert rc == 0 and rows["0x00004000"].endswith("data") and rows["0x00008000"].endswith("data"), buf.getvalue()
     assert "SAME AS PAGE 0" in rows["0x00010000"] and "all FFFFFFFF" in rows["0x00020000"], buf.getvalue()
+    one_command(tmp, mem, wave)
     shutil.rmtree(tmp)
     print("ALL SIMULATION TESTS PASSED")
+
+
+def one_command(tmp, mem, wave):
+    """`serial`: the three RS7000 ROMs with one command (small sizes)."""
+    import hashlib
+    M.REGIONS = {1: ("rtos", "rs7000_rtos.bin", 0x10, "mp"), 2: ("style", "ic93_style.bin", 0x20, "ms"),
+                 3: ("wave", "wave_words_lo_hi.bin", 0x40, "mw")}
+    M.SERIAL_MEM = {1: (0, 0x800), 2: (0x400000, 0x1000)}
+    want = {"rs7000_rtos.bin": mem[:0x800], "ic93_style.bin": mem[0x400000:0x401000],
+            "wave_words_lo_hi.bin": b"".join(w.to_bytes(4, "big") for w in wave[:0x800])}
+    M.KNOWN_SHA256 = {n: (hashlib.sha256(want[r[1]]).hexdigest(),) for n, r in M.REGIONS.items()}
+    M.find_pgm = lambda a: None
+    out = os.path.join(tmp, "roms")
+    read = lambda f: open(os.path.join(out, f), "rb").read()
+    fast = ["--out", out, "--timeout", "2", "--char-delay", "0", "--quiet", "0"]
+    assert M.main(["serial"] + fast, link=SimLink(mem, wave)) == 0
+    assert all(read(f) == d for f, d in want.items()), "serial: the three files"
+    assert M.main(["serial"] + fast, link=None) == 0, "serial: nothing left to read, the port is not opened"
+    assert M.main(["serial", "--verify"] + fast, link=SimLink(mem, wave)) == 0, "serial --verify"
+    assert M.main(["check", "--out", out]) == 0
+    # a deleted file is read again from the start, although the progress file says it is complete
+    os.remove(os.path.join(out, "rs7000_rtos.bin"))
+    assert M.main(["serial", "rtos"] + fast, link=SimLink(mem, wave)) == 0 and read("rs7000_rtos.bin") == mem[:0x800]
+    # a half done MIDI dump in the same folder is taken over
+    with open(os.path.join(out, "ic93_style.bin"), "wb") as f:
+        f.truncate(0x1000)
+    open(os.path.join(out, "ic93_style.bin.midimap"), "wb").write(bytes(0x20))
+    os.remove(os.path.join(out, "ic93_style.bin.progress.json"))
+    assert M.main(["check", "--out", out]) == 4
+    assert M.main(["serial", "style"] + fast, link=SimLink(mem, wave)) == 0
+    assert read("ic93_style.bin") == mem[0x400000:0x401000] and not os.path.exists(os.path.join(out, "ic93_style.bin.midimap"))
+    # the port is found and the console answers at 38400
+    M.SerialLink = lambda port, baud: SimLink(mem, wave) if baud == 38400 else Silent()
+    M.find_serial_port = lambda: "SIM"
+    out2 = os.path.join(tmp, "roms2")
+    assert M.main(["serial", "rtos", "--out", out2] + fast[2:]) == 0, "serial: port and speed found"
+
+
+class Silent:
+    def write(self, b): pass
+    def read(self): return b""
+    def reset_input(self): pass
+    def close(self): pass
 
 if __name__ == "__main__":
     run()

@@ -1,0 +1,10 @@
+__pycache__/
+patched/
+dump*/
+roms*/
+*.midimap
+*.syx
+*.PGM
+midi/*.o
+midi/*.elf
+midi/*.bin
