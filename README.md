@@ -1,5 +1,4 @@
-# ROM dumper for the Yamaha RS7000, Motif ES and Motif
-
+# ROM dumper for the Yamaha RS7000, Motif, Motif ES (no rack!)
 Save your own unit's ROMs for personal archiving. One script, `rs7kdump.py`, does everything.
 
 | RS7000 | [Over MIDI](#rs7000-over-midi) | [Over the serial port](#rs7000-over-the-serial-port) |
@@ -8,7 +7,7 @@ Save your own unit's ROMs for personal archiving. One script, `rs7kdump.py`, doe
 | Changes the unit | flashes a patched OS (you can flash Yamaha's back) | nothing: it only reads |
 | Time | about 2 hours | about 6 to 7 hours |
 
-Motif ES and Motif: serial port only, see [README_advanced.md](README_advanced.md).
+Motif ES and Motif: serial port only, see [README_advanced.md](README_advanced.md). 
 
 ## Before you start
 
@@ -61,7 +60,7 @@ python3 rs7kdump.py midi
 The script finds the RS7000 by itself, reads the three ROMs, verifies them and builds the program ROM.
 Interrupted? Run the same command again: it continues where it stopped.
 
-**5. Go back to the stock OS:** repeat step 2 with Yamaha's original `0532OS_.PGM`.
+**5. IMPORTANT: Go back to the stock OS:** repeat step 2 with Yamaha's original `0532OS_.PGM`.
 
 ## RS7000 over the serial port
 
